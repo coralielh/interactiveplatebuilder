@@ -1,0 +1,483 @@
+<!-- ============================================================
+     NutritionWell — Interactive Plate Builder
+     Paste this block wherever needed on your page.
+     Requires no external dependencies except Google Fonts (Barlow).
+     Add the <link> tag to your <head> if not already present.
+============================================================ -->
+
+<!-- FONT: Add this to your <head> if Barlow isn't already loaded -->
+<!-- <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet"> -->
+
+<style>
+  .pb-wrap {
+    font-family: 'Barlow', Arial, sans-serif;
+    background: #ffffff;
+    padding: 56px 48px;
+    max-width: 960px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .pb-wrap *, .pb-wrap *::before, .pb-wrap *::after {
+    box-sizing: border-box;
+  }
+
+  /* ── Headings & labels ── */
+  .pb-title {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: #1d2021;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0 0 8px 0;
+  }
+
+  .pb-subtitle {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    font-style: italic;
+    color: #565855;
+    margin: 0 0 40px 0;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .pb-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .pb-chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .pb-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .pb-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2021;
+  }
+
+  .pb-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pb-legend-pct {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 13px;
+    color: #1d2021;
+  }
+
+  /* ── Sliders col ── */
+  .pb-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .pb-slider-group {
+    margin-bottom: 24px;
+  }
+
+  .pb-slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .pb-slider-name {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1d2021;
+  }
+
+  .pb-slider-pct {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1d2021;
+  }
+
+  .pb-slider-desc {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: #565855;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  /* Range inputs */
+  input[type="range"].pb-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+    background: #e5e7eb;
+  }
+
+  input[type="range"].pb-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+    transition: transform 0.15s;
+  }
+
+  input[type="range"].pb-range::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type="range"].pb-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  }
+
+  input[type="range"]#pb-carbs-slider::-webkit-slider-thumb { border-color: #003ca5; }
+  input[type="range"]#pb-carbs-slider::-moz-range-thumb { border-color: #003ca5; }
+
+  input[type="range"]#pb-protein-slider::-webkit-slider-thumb { border-color: #009adf; }
+  input[type="range"]#pb-protein-slider::-moz-range-thumb { border-color: #009adf; }
+
+  input[type="range"]#pb-fat-slider::-webkit-slider-thumb { border-color: #6dc3e7; }
+  input[type="range"]#pb-fat-slider::-moz-range-thumb { border-color: #6dc3e7; }
+
+  /* Track fill via inline style updated by JS */
+
+  /* ── Divider ── */
+  .pb-divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 8px 0 24px;
+  }
+
+  /* ── Presets ── */
+  .pb-presets-label {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #565855;
+    margin-bottom: 10px;
+  }
+
+  .pb-presets-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .pb-preset-btn {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #565855;
+    background: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 20px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+
+  .pb-preset-btn:hover {
+    border-color: #003ca5;
+    color: #003ca5;
+    background: #f0f4ff;
+  }
+
+  /* ── Feedback ── */
+  .pb-feedback-box {
+    background: #f7f8fa;
+    border-left: 4px solid #003ca5;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    min-height: 72px;
+    transition: border-color 0.3s;
+  }
+
+  .pb-feedback-pattern {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1d2021;
+    margin-bottom: 4px;
+  }
+
+  .pb-feedback-note {
+    font-family: 'Barlow', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: #565855;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 680px) {
+    .pb-wrap { padding: 32px 20px; }
+    .pb-layout { grid-template-columns: 1fr; gap: 32px; }
+    .pb-chart-col { flex-direction: row; align-items: center; gap: 24px; }
+    .pb-legend { flex: 1; }
+  }
+</style>
+
+<div class="pb-wrap">
+
+  <h2 class="pb-title">Interactive Plate Builder</h2>
+  <p class="pb-subtitle">Adjust the sliders to visualize different macronutrient ratios and see which dietary pattern they most closely resemble.</p>
+
+  <div class="pb-layout">
+
+    <!-- CHART COLUMN -->
+    <div class="pb-chart-col">
+      <svg id="pb-svg" width="220" height="220" viewBox="0 0 220 220" aria-label="Macronutrient plate chart">
+        <!-- Background plate -->
+        <circle cx="110" cy="110" r="100" fill="#f0f2f4"/>
+        <!-- Arcs drawn by JS -->
+        <path id="pb-arc-carbs"   fill="#003ca5" opacity="0.9"/>
+        <path id="pb-arc-protein" fill="#009adf" opacity="0.9"/>
+        <path id="pb-arc-fat"     fill="#6dc3e7" opacity="0.9"/>
+        <!-- Center hole -->
+        <circle cx="110" cy="110" r="44" fill="#ffffff"/>
+        <!-- Center label -->
+        <text x="110" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2021" font-family="Barlow, Arial, sans-serif" letter-spacing="0.05em">YOUR</text>
+        <text x="110" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2021" font-family="Barlow, Arial, sans-serif" letter-spacing="0.05em">PLATE</text>
+      </svg>
+
+      <!-- Legend -->
+      <div class="pb-legend">
+        <div class="pb-legend-item">
+          <div class="pb-legend-dot" style="background:#003ca5;"></div>
+          Carbohydrates
+          <span class="pb-legend-pct" id="pb-leg-carbs">50%</span>
+        </div>
+        <div class="pb-legend-item">
+          <div class="pb-legend-dot" style="background:#009adf;"></div>
+          Protein
+          <span class="pb-legend-pct" id="pb-leg-protein">25%</span>
+        </div>
+        <div class="pb-legend-item">
+          <div class="pb-legend-dot" style="background:#6dc3e7;"></div>
+          Fat
+          <span class="pb-legend-pct" id="pb-leg-fat">25%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS COLUMN -->
+    <div class="pb-controls-col">
+
+      <!-- Carbohydrates -->
+      <div class="pb-slider-group">
+        <div class="pb-slider-label">
+          <span class="pb-slider-name">Carbohydrates</span>
+          <span class="pb-slider-pct" id="pb-val-carbs">50%</span>
+        </div>
+        <p class="pb-slider-desc">Grains, fruits, vegetables, legumes, and starches. Prioritize fiber-rich, minimally processed sources.</p>
+        <input type="range" id="pb-carbs-slider" class="pb-range" min="10" max="80" value="50" oninput="pbUpdate()">
+      </div>
+
+      <!-- Protein -->
+      <div class="pb-slider-group">
+        <div class="pb-slider-label">
+          <span class="pb-slider-name">Protein</span>
+          <span class="pb-slider-pct" id="pb-val-protein">25%</span>
+        </div>
+        <p class="pb-slider-desc">Lean meats, fish, eggs, dairy, legumes, and plant proteins. Vary sources for full amino acid coverage.</p>
+        <input type="range" id="pb-protein-slider" class="pb-range" min="10" max="60" value="25" oninput="pbUpdate()">
+      </div>
+
+      <!-- Fat -->
+      <div class="pb-slider-group">
+        <div class="pb-slider-label">
+          <span class="pb-slider-name">Fat</span>
+          <span class="pb-slider-pct" id="pb-val-fat">25%</span>
+        </div>
+        <p class="pb-slider-desc">Olive oil, avocado, nuts, seeds, and fatty fish. Emphasize unsaturated sources; limit saturated fats.</p>
+        <input type="range" id="pb-fat-slider" class="pb-range" min="10" max="60" value="25" oninput="pbUpdate()">
+      </div>
+
+      <hr class="pb-divider">
+
+      <!-- Presets -->
+      <div class="pb-presets-label">Load a preset pattern</div>
+      <div class="pb-presets-row">
+        <button class="pb-preset-btn" onclick="pbPreset(50,25,25)">Balanced</button>
+        <button class="pb-preset-btn" onclick="pbPreset(46,24,35)">Mediterranean</button>
+        <button class="pb-preset-btn" onclick="pbPreset(55,18,27)">DASH</button>
+        <button class="pb-preset-btn" onclick="pbPreset(10,25,65)">Ketogenic</button>
+      </div>
+
+      <!-- Feedback -->
+      <div class="pb-feedback-box" id="pb-feedback-box">
+        <div class="pb-feedback-pattern" id="pb-feedback-pattern">Balanced Plate</div>
+        <div class="pb-feedback-note" id="pb-feedback-note">Practical and flexible — generally appropriate for most healthy adults.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+
+  // ── Polar to Cartesian ──
+  function ptCart(cx, cy, r, deg) {
+    var rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  // ── SVG arc path ──
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    // Handle full circle edge case
+    if (Math.abs(endDeg - startDeg) >= 359.99) {
+      endDeg = startDeg + 359.99;
+    }
+    var s = ptCart(cx, cy, r, startDeg);
+    var e = ptCart(cx, cy, r, endDeg);
+    var large = (endDeg - startDeg) > 180 ? 1 : 0;
+    return 'M' + cx + ' ' + cy +
+           ' L' + s.x + ' ' + s.y +
+           ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + e.x + ' ' + e.y + 'Z';
+  }
+
+  // ── Pattern match logic ──
+  function getPattern(cp, pp, fp) {
+    if (cp >= 44 && cp <= 52 && fp >= 32 && fp <= 40) {
+      return { name: 'Mediterranean-style', note: 'Moderate carbohydrates with healthy fats — one of the most studied and sustainable dietary patterns.' };
+    }
+    if (cp >= 52 && cp <= 62 && fp < 30) {
+      return { name: 'DASH-style', note: 'Carbohydrate-forward from whole foods, lower in fat — clinically validated for blood pressure and heart health.' };
+    }
+    if (cp < 20 && fp > 55) {
+      return { name: 'Ketogenic-style', note: 'Very low carbohydrate pattern that triggers ketosis. Requires clinical oversight for most individuals.' };
+    }
+    if (cp >= 48 && cp <= 54 && pp >= 22 && pp <= 28 && fp >= 20 && fp <= 30) {
+      return { name: 'Balanced Plate', note: 'Practical and flexible — generally appropriate for most healthy adults as a starting point.' };
+    }
+    if (cp > 60) {
+      return { name: 'High-Carbohydrate Pattern', note: 'Consider the quality of carbohydrate sources — prioritize whole grains, legumes, and fiber-rich vegetables.' };
+    }
+    if (fp > 45 && cp >= 20) {
+      return { name: 'Higher-Fat Pattern', note: 'Focus on unsaturated fat sources such as olive oil, avocado, nuts, and fatty fish.' };
+    }
+    if (pp > 35) {
+      return { name: 'High-Protein Pattern', note: 'Elevated protein intake — appropriate for some athletic or clinical contexts. Consult your RDN for individualized targets.' };
+    }
+    return { name: 'Custom Pattern', note: 'Work with a registered dietitian nutritionist to evaluate this balance for your specific health goals.' };
+  }
+
+  // ── Border colors for feedback box ──
+  var BORDER_COLORS = {
+    'Mediterranean-style': '#003ca5',
+    'DASH-style':          '#009adf',
+    'Ketogenic-style':     '#6dc3e7',
+    'Balanced Plate':      '#003ca5',
+  };
+
+  // ── Slider track fill (consistent across all three) ──
+  function updateTrack(sliderId, color) {
+    var slider = document.getElementById(sliderId);
+    var min = parseFloat(slider.min);
+    var max = parseFloat(slider.max);
+    var val = parseFloat(slider.value);
+    var pct = ((val - min) / (max - min)) * 100;
+    slider.style.background =
+      'linear-gradient(to right, ' + color + ' 0%, ' + color + ' ' + pct + '%, #e5e7eb ' + pct + '%, #e5e7eb 100%)';
+  }
+
+  // ── Main update function ──
+  window.pbUpdate = function () {
+    var c = parseInt(document.getElementById('pb-carbs-slider').value, 10);
+    var p = parseInt(document.getElementById('pb-protein-slider').value, 10);
+    var f = parseInt(document.getElementById('pb-fat-slider').value, 10);
+    var total = c + p + f;
+
+    var cp = Math.round(c / total * 100);
+    var pp = Math.round(p / total * 100);
+    var fp = 100 - cp - pp; // ensures always sums to 100
+
+    // Update percentage labels
+    document.getElementById('pb-val-carbs').textContent   = cp + '%';
+    document.getElementById('pb-val-protein').textContent = pp + '%';
+    document.getElementById('pb-val-fat').textContent     = fp + '%';
+    document.getElementById('pb-leg-carbs').textContent   = cp + '%';
+    document.getElementById('pb-leg-protein').textContent = pp + '%';
+    document.getElementById('pb-leg-fat').textContent     = fp + '%';
+
+    // Draw arcs
+    var cDeg = c / total * 360;
+    var pDeg = p / total * 360;
+    var fDeg = f / total * 360;
+
+    document.getElementById('pb-arc-carbs').setAttribute('d',   arcPath(110, 110, 100, 0, cDeg));
+    document.getElementById('pb-arc-protein').setAttribute('d', arcPath(110, 110, 100, cDeg, cDeg + pDeg));
+    document.getElementById('pb-arc-fat').setAttribute('d',     arcPath(110, 110, 100, cDeg + pDeg, 360));
+
+    // Update track fills
+    updateTrack('pb-carbs-slider',   '#003ca5');
+    updateTrack('pb-protein-slider', '#009adf');
+    updateTrack('pb-fat-slider',     '#6dc3e7');
+
+    // Pattern feedback
+    var match = getPattern(cp, pp, fp);
+    document.getElementById('pb-feedback-pattern').textContent = match.name;
+    document.getElementById('pb-feedback-note').textContent    = match.note;
+
+    var borderColor = BORDER_COLORS[match.name] || '#003ca5';
+    document.getElementById('pb-feedback-box').style.borderLeftColor = borderColor;
+  };
+
+  // ── Preset loader ──
+  window.pbPreset = function (c, p, f) {
+    document.getElementById('pb-carbs-slider').value   = c;
+    document.getElementById('pb-protein-slider').value = p;
+    document.getElementById('pb-fat-slider').value     = f;
+    pbUpdate();
+  };
+
+  // ── Init ──
+  pbUpdate();
+
+})();
+</script>
